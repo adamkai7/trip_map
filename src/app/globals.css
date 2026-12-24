@@ -1,3 +1,7 @@
+/*
+ * Derived from liketrek/TREK client/src/index.css, client/tailwind.config.js and
+ * client/src/styles/focus.css @ b97d3b49, AGPL-3.0. Modified 2026-12-24.
+ */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -8,123 +12,294 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-selected: var(--selected);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-idea: var(--idea);
+  --color-idea-soft: var(--idea-soft);
+  --color-overlay: var(--overlay);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 22px;
+  --radius-4xl: 28px;
+  --shadow-card: var(--elevation-card);
+  --shadow-elevated: var(--elevation-raised);
+  --shadow-dropdown: var(--elevation-dropdown);
+  --shadow-modal: var(--elevation-modal);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light;
+  --header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
+  --sheet-peek: 168px;
+
+  --background: #fafbfc;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #111827;
+  --primary-hover: #1f2937;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #111827;
+  --muted: #f1f5f9;
+  /* TREK's #6b7280 falls below 4.5:1 on the muted surface. */
+  --muted-foreground: #565e6c;
+  --accent: #f1f5f9;
+  --accent-foreground: #111827;
+  --selected: #e2e8f0;
+  --destructive: #c42121;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fef2f2;
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --idea: #5b21b6;
+  --idea-soft: #ede9fe;
+  --border: #e5e7eb;
+  /* Field edges need 3:1 against the surface behind them. */
+  --input: #858d9a;
+  --ring: #111827;
+  --overlay: rgb(15 23 42 / 0.5);
+
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.05);
+  --elevation-raised: 0 2px 6px rgb(0 0 0 / 0.07), 0 18px 40px -18px rgb(0 0 0 / 0.26);
+  --elevation-dropdown: 0 8px 24px rgb(0 0 0 / 0.12);
+  --elevation-modal: 0 16px 48px rgb(0 0 0 / 0.2);
+
+  --glass-bg: rgb(255 255 255 / 0.82);
+  --glass-border: rgb(0 0 0 / 0.07);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -14px rgb(0 0 0 / 0.28);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  --background: #101013;
+  --foreground: #f4f4f5;
+  --card: #18181b;
+  --card-foreground: #f4f4f5;
+  --popover: #1e1e23;
+  --popover-foreground: #f4f4f5;
+  --primary: #e4e4e7;
+  --primary-hover: #d4d4d8;
+  --primary-foreground: #09090b;
+  --secondary: #27272a;
+  --secondary-foreground: #f4f4f5;
+  --muted: #232327;
+  --muted-foreground: #a8a8b1;
+  --accent: #2a2a30;
+  --accent-foreground: #f4f4f5;
+  --selected: #34343b;
+  --destructive: #f87171;
+  --destructive-foreground: #1c0606;
+  --destructive-soft: #3b1619;
+  --success: #86efac;
+  --success-soft: #12341f;
+  --warning: #fcd34d;
+  --warning-soft: #37290b;
+  --idea: #c4b5fd;
+  --idea-soft: #2a2148;
+  --border: #2c2c31;
+  --input: #6e6e78;
+  --ring: #e4e4e7;
+  --overlay: rgb(0 0 0 / 0.62);
+
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.35);
+  --elevation-raised: 0 2px 6px rgb(0 0 0 / 0.4), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --elevation-dropdown: 0 8px 24px rgb(0 0 0 / 0.5);
+  --elevation-modal: 0 16px 48px rgb(0 0 0 / 0.6);
+
+  --glass-bg: rgb(28 28 33 / 0.82);
+  --glass-border: rgb(255 255 255 / 0.11);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -14px rgb(0 0 0 / 0.65);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border outline-ring;
   }
   html {
     @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-tap-highlight-color: transparent;
+    letter-spacing: -0.005em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  time,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Visible focus for controls that fill a clipped box. */
+@utility focus-inset {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+@layer components {
+  /* Translucent floating surface for anything that sits over the map. A component
+     class, so utilities on the same element can still override it. */
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(22px) saturate(1.7);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, var(--muted) 0%, var(--selected) 50%, var(--muted) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  /* Stands in for the map when it cannot load. */
+  .map-backdrop {
+    background-color: var(--muted);
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .trip-pin {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 7px;
+    transform-origin: bottom center;
+    transition:
+      transform 180ms var(--ease-out-quint),
+      opacity 180ms var(--ease-out-quint);
+  }
+  .trip-pin::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    width: 10px;
+    height: 10px;
+    background: var(--pin);
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg);
+  }
+  .trip-pin-head {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2.5px solid #fff;
+    border-radius: 9999px;
+    background: var(--pin);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+  }
+  .trip-pin:hover,
+  .trip-pin[data-emphasis="selected"],
+  .trip-pin[data-emphasis="highlighted"] {
+    transform: scale(1.18);
+  }
+  .trip-pin[data-emphasis="dimmed"] {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+  .trip-pin-label {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    max-width: 14rem;
+    overflow: hidden;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-shadow: var(--elevation-dropdown);
+  }
+  /* The round head carries the focus ring instead of the marker's square box. */
+  gmp-advanced-marker:focus-visible:has(.trip-pin) {
+    outline: none;
+  }
+  gmp-advanced-marker:focus-visible .trip-pin-head {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* The side panel is replaced by the bottom sheet on phones; hiding it in CSS
+     keeps it from flashing before the client knows the screen size. */
+  @media (width < 48rem) {
+    .trip-shell #trip-details,
+    .trip-shell [data-separator] {
+      display: none !important;
+    }
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--card) !important;
   }
 }
