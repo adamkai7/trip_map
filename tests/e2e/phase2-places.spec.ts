@@ -40,7 +40,21 @@ test("owner can save a place from mocked Google search", async ({ page }) => {
 
   await installSession(page, await sessionFrom(owner));
   await page.goto(`/trips/${tripId}`);
-  await page.getByPlaceholder("Search places").fill("lou");
+  const search = page.getByPlaceholder("Search places");
+  await expect(search).toBeVisible();
+  const mediaDir = process.env.PHASE2_MEDIA_DIR;
+  if (mediaDir) {
+    await page.screenshot({ path: `${mediaDir}/trip-map-with-search.png` });
+  }
+  await search.fill("lou");
+  await expect(page.getByRole("option")).toBeVisible();
+  if (mediaDir) {
+    await page.screenshot({ path: `${mediaDir}/place-search-suggestions.png` });
+  }
   await page.getByRole("option").click();
   await expect(page.getByText("lou", { exact: false }).first()).toBeVisible({ timeout: 10_000 });
+  if (mediaDir) {
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${mediaDir}/place-saved-on-map.png` });
+  }
 });
