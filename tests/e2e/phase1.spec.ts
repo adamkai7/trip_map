@@ -71,7 +71,7 @@ test("editor can share and edit", async ({ page }) => {
   await page.goto(`/trips/${tripId}`);
   await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Delete" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeHidden();
 });
 
 test("viewer sees the trip but no edit controls", async ({ page }) => {

@@ -1,3 +1,5 @@
+import type { PlaceCategory } from "@/lib/places/types";
+
 export const TRIP_STATUSES = ["dreaming", "planning", "booked"] as const;
 export type TripStatus = (typeof TRIP_STATUSES)[number];
 
@@ -18,4 +20,8 @@ export type PlacePin = {
   title: string;
   lat: number;
   lng: number;
+  category: PlaceCategory;
+  color: string;
+  visited: boolean;
+  googlePlaceId: string | null;
 };

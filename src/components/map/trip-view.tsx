@@ -5,6 +5,7 @@ import { TripPanel } from "@/components/trip-panel";
 import { TripShell } from "@/components/trip-shell";
 import type { PlacePin, TripRole, TripSummary } from "@/lib/types";
 import { getTripColors } from "./trip-colors";
+import { TransitOverlayNote } from "@/components/transit/transit-overlay-note";
 import { TripMap } from "./trip-map";
 
 /**
@@ -33,7 +34,11 @@ export function TripView({
   return (
     <TripShell
       panelLabel={trip.name}
-      map={<TripMap trips={all} pins={tripPins} />}
+      map={
+        <TripMap trips={all} pins={tripPins}>
+          <TransitOverlayNote />
+        </TripMap>
+      }
       panel={
         <TripPanel
           trip={trip}
