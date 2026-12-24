@@ -1,0 +1,21 @@
+/node_modules
+/.next/
+/out/
+/coverage
+/test-results/
+/playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.vercel
+
+# Settings and keys: only the example is committed
+.env*
+!.env.example
+
+# TREK clone for reference only
+/reference/
+
+# Supabase local state
+/supabase/.temp/
+/supabase/.branches/
