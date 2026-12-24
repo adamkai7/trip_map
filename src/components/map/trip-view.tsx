@@ -5,6 +5,8 @@ import { PlaceSearch } from "@/components/places/place-search";
 import { TripPanel } from "@/components/trip-panel";
 import { TripShell } from "@/components/trip-shell";
 import { TransitOverlayNote } from "@/components/transit/transit-overlay-note";
+import type { MediaPhoto } from "@/lib/media/types";
+import type { NoteSnapshot } from "@/lib/notes/types";
 import type { PlacePin, TripRole, TripSummary } from "@/lib/types";
 import type { MapViewState } from "@/lib/view/types";
 import { getTripColors } from "./trip-colors";
@@ -21,6 +23,12 @@ export function TripView({
   pins,
   actions,
   mapView,
+  tripNote,
+  placeNotes,
+  photos,
+  photoThumbUrls,
+  coverMediaId,
+  coverImageUrl,
   children,
 }: {
   trip: TripSummary;
@@ -29,6 +37,12 @@ export function TripView({
   pins: PlacePin[];
   actions?: ReactNode;
   mapView: MapViewState;
+  tripNote: NoteSnapshot;
+  placeNotes: Record<string, NoteSnapshot>;
+  photos: MediaPhoto[];
+  photoThumbUrls: Record<string, string>;
+  coverMediaId: string | null;
+  coverImageUrl: string | null;
   children?: ReactNode;
 }) {
   const all = trips.some((other) => other.id === trip.id) ? trips : [...trips, trip];
@@ -53,7 +67,13 @@ export function TripView({
           trip={trip}
           role={role}
           color={getTripColors(all).get(trip.id)!}
+          coverImageUrl={coverImageUrl}
           pins={tripPins}
+          tripNote={tripNote}
+          placeNotes={placeNotes}
+          photos={photos}
+          photoThumbUrls={photoThumbUrls}
+          coverMediaId={coverMediaId}
           actions={actions}
         >
           {children}

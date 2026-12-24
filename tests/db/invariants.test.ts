@@ -52,8 +52,10 @@ describe("schema-wide safety", () => {
     expect(loose).toEqual([]);
   });
 
-  it("has no storage buckets yet", async () => {
-    expect(await rows(db, "select id from storage.buckets")).toEqual([]);
+  it("has only the private media bucket", async () => {
+    expect(await rows(db, "select id, public from storage.buckets order by id")).toEqual([
+      { id: "media", public: false },
+    ]);
   });
 
   it("does not expose new tables to the API on its own", async () => {
