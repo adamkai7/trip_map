@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { NEXT_COOKIE } from "@/app/login/cookie";
-import { syncAccessListsFromEnv } from "@/lib/access-sync";
+import { runAccessListSync } from "@/lib/access-sync";
 import { safeNext } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const sync = await syncAccessListsFromEnv();
+      const sync = await runAccessListSync({ force: true });
       if (sync.status === "error") {
         console.error(`[access-sync] Sync after sign-in failed: ${sync.message ?? "unknown error"}`);
       }

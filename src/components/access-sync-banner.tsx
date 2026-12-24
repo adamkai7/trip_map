@@ -1,7 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 
 /** Shown when env and database access lists are out of sync or cannot be applied. */
-export function AccessSyncBanner({ message }: { message: string }) {
+export function AccessSyncBanner({ message, detailed = false }: { message: string; detailed?: boolean }) {
   return (
     <div
       role="alert"
@@ -9,9 +9,14 @@ export function AccessSyncBanner({ message }: { message: string }) {
     >
       <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <p>
-        <strong className="font-semibold">Access settings are not in sync.</strong> {message} Who can create
-        trips or use super-user powers may not match this deployment&apos;s environment until this is fixed
-        and the app restarts.
+        <strong className="font-semibold">Access settings are not in sync.</strong> {message}
+        {detailed && (
+          <>
+            {" "}
+            Who can create trips or use super-user powers may not match this deployment&apos;s environment until
+            this is fixed and the app restarts.
+          </>
+        )}
       </p>
     </div>
   );
