@@ -12,5 +12,6 @@ they were changed, and are listed here:
 
 | File here | Derived from TREK path |
 | --- | --- |
+| `src/components/share-dialog.tsx` | `client/src/components/Trips/TripShareDialog.tsx` |
 
 TREK's name and logo are trademarks of their owners and are not used by this project.
