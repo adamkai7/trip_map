@@ -26,6 +26,7 @@ export function testEnvironment() {
       SUPER_ADMIN_EMAIL: "super@example.test",
       ALLOWED_OWNER_EMAILS: "owner@example.test",
       CRON_SECRET: "test-cron-secret",
+      GOOGLE_PLACES_SERVER_KEY: "test-places-key",
     },
   };
 }

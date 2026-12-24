@@ -21,6 +21,13 @@ export const customPlaceInput = z.object({
   category: placeCategorySchema.default("other"),
 });
 
+export const googlePlaceInput = z.object({
+  tripId: z.uuid(),
+  title: z.string().trim().min(1).max(200),
+  googlePlaceId: z.string().min(1).max(200),
+  category: placeCategorySchema.default("sight"),
+});
+
 export const placePatchInput = z.object({
   placeId: z.uuid(),
   tripId: z.uuid(),
