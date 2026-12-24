@@ -6,6 +6,12 @@ export type AccessSettings = {
   ownerEmails: string[];
 };
 
+export type AccessSyncState = {
+  status: "ok" | "skipped" | "error";
+  message?: string;
+  syncedAt?: string;
+};
+
 const normalize = (email: string) => email.trim().toLowerCase();
 
 /** Reads SUPER_ADMIN_EMAIL and the comma-separated ALLOWED_OWNER_EMAILS. Unset means nobody. */
@@ -30,17 +36,40 @@ export async function syncAccessLists(url: string, secretKey: string, settings: 
 }
 
 /**
- * Applies the settings when the server has a secret key. Previews and local
- * runs without one leave the database alone. A failure is logged and never
- * blocks the request: the lists only ever change on the next successful run.
+ * Applies Vercel env to the database when a secret key is set. Missing URL is skipped.
+ * Missing secret with super/owner env is an error (settings cannot take effect).
+ * RPC failures are never swallowed.
  */
-export async function syncAccessListsFromEnv(env: Record<string, string | undefined> = process.env) {
+export async function syncAccessListsFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): Promise<AccessSyncState> {
   const url = env.NEXT_PUBLIC_SUPABASE_URL;
   const secretKey = env.SUPABASE_SECRET_KEY;
-  if (!url || !secretKey) return;
+  const settings = accessSettings(env);
+  const needsSecret =
+    Boolean(settings.superEmail) || settings.ownerEmails.length > 0 || Boolean(secretKey);
+
+  if (!url) {
+    return { status: "skipped", message: "NEXT_PUBLIC_SUPABASE_URL is not set." };
+  }
+
+  if (!secretKey) {
+    if (needsSecret && (settings.superEmail || settings.ownerEmails.length > 0)) {
+      const message =
+        "SUPABASE_SECRET_KEY is missing, so super-user and owner allowlists cannot be applied to the database.";
+      console.error(`[access-sync] ${message}`);
+      return { status: "error", message };
+    }
+    return { status: "skipped", message: "No secret key; access lists were not changed." };
+  }
+
   try {
-    await syncAccessLists(url, secretKey, accessSettings(env));
+    await syncAccessLists(url, secretKey, settings);
+    const syncedAt = new Date().toISOString();
+    return { status: "ok", syncedAt };
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[access-sync] ${message}`);
+    return { status: "error", message };
   }
 }

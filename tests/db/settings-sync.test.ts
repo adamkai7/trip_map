@@ -33,9 +33,33 @@ describe("copying the server's settings into the database", () => {
     expect(await lists()).toEqual({ superUser: [], owners: [] });
   });
 
-  it("does nothing without a secret key", async () => {
-    await syncAccessListsFromEnv({ ...env, SUPER_ADMIN_EMAIL: "boss@example.test" });
-    await syncAccessListsFromEnv({ NEXT_PUBLIC_SUPABASE_URL: stack.API_URL });
+  it("leaves the database unchanged when no secret key is configured", async () => {
+    await syncAccessListsFromEnv({
+      ...env,
+      SUPER_ADMIN_EMAIL: "boss@example.test",
+      ALLOWED_OWNER_EMAILS: "one@example.test",
+    });
+    const skipped = await syncAccessListsFromEnv({ NEXT_PUBLIC_SUPABASE_URL: stack.API_URL });
+    expect(skipped.status).toBe("skipped");
     expect((await lists()).superUser).toEqual(["boss@example.test"]);
+  });
+
+  it("reports an error when super or owner env is set but the secret key is missing", async () => {
+    const result = await syncAccessListsFromEnv({
+      NEXT_PUBLIC_SUPABASE_URL: stack.API_URL,
+      SUPER_ADMIN_EMAIL: "boss@example.test",
+    });
+    expect(result.status).toBe("error");
+    expect(result.message).toMatch(/SUPABASE_SECRET_KEY/i);
+  });
+
+  it("surfaces RPC failures instead of swallowing them", async () => {
+    const result = await syncAccessListsFromEnv({
+      ...env,
+      SUPABASE_SECRET_KEY: "not-a-real-secret-key",
+      SUPER_ADMIN_EMAIL: "boss@example.test",
+    });
+    expect(result.status).toBe("error");
+    expect(result.message).toMatch(/access settings/i);
   });
 });

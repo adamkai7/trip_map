@@ -1,4 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
+import { testEnvironment } from "./tests/e2e/env";
+
+const env = testEnvironment();
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -17,5 +20,6 @@ export default defineConfig({
     url: "http://127.0.0.1:3100",
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
+    env: { ...process.env, ...env.app },
   },
 });

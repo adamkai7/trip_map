@@ -50,3 +50,20 @@ jobs:
         run: |
           npm run db:types
           git diff --exit-code src/lib/supabase/database.types.ts
+
+  browser:
+    name: Browser smoke (Phase 1)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx supabase start
+      - run: npm run test:e2e

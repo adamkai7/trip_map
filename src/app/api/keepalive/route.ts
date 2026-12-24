@@ -25,5 +25,8 @@ export async function GET(request: NextRequest) {
       return new NextResponse(null, { status: 502 });
     }
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json(
+    { ok: true },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

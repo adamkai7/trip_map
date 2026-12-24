@@ -15,7 +15,10 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      await syncAccessListsFromEnv();
+      const sync = await syncAccessListsFromEnv();
+      if (sync.status === "error") {
+        console.error(`[access-sync] Sync after sign-in failed: ${sync.message ?? "unknown error"}`);
+      }
       return NextResponse.redirect(new URL(next, request.url));
     }
   }

@@ -3,5 +3,8 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { syncAccessListsFromEnv } = await import("./lib/access-sync");
-  await syncAccessListsFromEnv();
+  const result = await syncAccessListsFromEnv();
+  if (result.status === "error") {
+    console.error(`[access-sync] Startup sync failed: ${result.message ?? "unknown error"}`);
+  }
 }
