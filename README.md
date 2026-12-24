@@ -16,6 +16,25 @@ cp .env.example .env.local       # fill in the Supabase values from the step abo
 npm run dev
 ```
 
+## Hosted database
+
+The schema is in `supabase/migrations`. On a new Supabase project you can either:
+
+- paste each file into the SQL Editor and run it, in name order, or
+- run `npx supabase link` and then `npx supabase db push`.
+
+Pasting does not record a migration history. Before the first `db push` to a database
+set up by pasting, tell Supabase which files are already there, or it will try to run
+them again and fail:
+
+```bash
+npx supabase link
+npx supabase migration repair --status applied --remote \
+  20261224000100 20261224000200 20261224000300 20261224000400
+```
+
+To undo, run the scripts in `supabase/rollback`, newest first. They delete data.
+
 ## Check
 
 ```bash
