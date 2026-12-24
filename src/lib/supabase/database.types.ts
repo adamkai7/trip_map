@@ -23,16 +23,48 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "places": {
+            "media": {
                   Row: {
-                    "category": string,"color": string,"coords_cached_at": string | null,"created_at": string,"created_by": string | null,"google_place_id": string | null,"id": string,"lat": number | null,"lng": number | null,"title": string,"trip_id": string,"updated_at": string,"visited": boolean
+                    "byte_size": number,"caption": string,"created_at": string,"created_by": string | null,"height": number,"id": string,"kind": string,"place_id": string,"storage_path": string,"thumb_path": string,"trip_id": string,"width": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "category"?: string,"color"?: string,"coords_cached_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"google_place_id"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"title": string,"trip_id": string,"updated_at"?: string,"visited"?: boolean
+                    "byte_size": number,"caption"?: string,"created_at"?: string,"created_by"?: string | null,"height": number,"id"?: string,"kind"?: string,"place_id": string,"storage_path": string,"thumb_path": string,"trip_id": string,"width": number
                   }
                   Update: {
-                    "category"?: string,"color"?: string,"coords_cached_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"google_place_id"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"title"?: string,"trip_id"?: string,"updated_at"?: string,"visited"?: boolean
+                    "byte_size"?: number,"caption"?: string,"created_at"?: string,"created_by"?: string | null,"height"?: number,"id"?: string,"kind"?: string,"place_id"?: string,"storage_path"?: string,"thumb_path"?: string,"trip_id"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "media_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_place_in_trip"
+      columns: ["place_id","trip_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id","trip_id"]
+    },{
+      foreignKeyName: "media_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"places": {
+                  Row: {
+                    "category": string,"color": string,"coords_cached_at": string | null,"created_at": string,"created_by": string | null,"google_place_id": string | null,"id": string,"lat": number | null,"lng": number | null,"note_json": NonNullable<Json>,"note_version": number,"title": string,"trip_id": string,"updated_at": string,"visited": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string,"color"?: string,"coords_cached_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"google_place_id"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"note_json"?: NonNullable<Json>,"note_version"?: number,"title": string,"trip_id": string,"updated_at"?: string,"visited"?: boolean
+                  }
+                  Update: {
+                    "category"?: string,"color"?: string,"coords_cached_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"google_place_id"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"note_json"?: NonNullable<Json>,"note_version"?: number,"title"?: string,"trip_id"?: string,"updated_at"?: string,"visited"?: boolean
                   }
                   Relationships: [
                     {
@@ -85,17 +117,23 @@ isOneToOne: false
                   ]
                 },"trips": {
                   Row: {
-                    "created_at": string,"end_date": string | null,"id": string,"name": string,"owner_id": string,"start_date": string | null,"status": string,"updated_at": string
+                    "cover_media_id": string | null,"created_at": string,"end_date": string | null,"id": string,"name": string,"note_json": NonNullable<Json>,"note_version": number,"owner_id": string,"start_date": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"end_date"?: string | null,"id"?: string,"name": string,"owner_id"?: string,"start_date"?: string | null,"status"?: string,"updated_at"?: string
+                    "cover_media_id"?: string | null,"created_at"?: string,"end_date"?: string | null,"id"?: string,"name": string,"note_json"?: NonNullable<Json>,"note_version"?: number,"owner_id"?: string,"start_date"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"end_date"?: string | null,"id"?: string,"name"?: string,"owner_id"?: string,"start_date"?: string | null,"status"?: string,"updated_at"?: string
+                    "cover_media_id"?: string | null,"created_at"?: string,"end_date"?: string | null,"id"?: string,"name"?: string,"note_json"?: NonNullable<Json>,"note_version"?: number,"owner_id"?: string,"start_date"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "trips_cover_media_id_fkey"
+      columns: ["cover_media_id"]
+isOneToOne: false
+      referencedRelation: "media"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }
@@ -116,6 +154,12 @@ isOneToOne: false
                            },
 "ping":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"save_place_note":
+{ Args: { "p_document": Json,"p_expected_version": number,"p_place": string,"p_trip": string }; Returns: Json
+                           },
+"save_trip_note":
+{ Args: { "p_document": Json,"p_expected_version": number,"p_trip": string }; Returns: Json
                            },
 "set_access_lists":
 { Args: { "p_owners": (string)[],"p_super": string }; Returns: undefined

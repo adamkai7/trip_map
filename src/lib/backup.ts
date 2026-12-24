@@ -11,6 +11,7 @@ const ORDER: Record<Table, string[]> = {
   trip_members: ["trip_id", "email"],
   places: ["id"],
   trip_views: ["trip_id", "user_id"],
+  media: ["id"],
 };
 
 async function readAll(client: SupabaseClient<Database>, table: Table, page: number) {
@@ -33,5 +34,6 @@ export async function exportData(client: SupabaseClient<Database>, page = PAGE) 
     tripMembers: await readAll(client, "trip_members", page),
     places: await readAll(client, "places", page),
     tripViews: await readAll(client, "trip_views", page),
+    media: await readAll(client, "media", page),
   };
 }

@@ -2,7 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
-const OPEN_PATHS = ["/login", "/auth/", "/api/keepalive", "/terms", "/privacy"];
+const OPEN_PATHS = [
+  "/login",
+  "/auth/",
+  "/api/keepalive",
+  "/terms",
+  "/privacy",
+  "/manifest.webmanifest",
+  "/icons/",
+];
 
 /**
  * Refreshes the session and sends signed-out visitors to sign-in. This is a
