@@ -54,6 +54,7 @@ test("responses carry noindex", async ({ page }) => {
   await installSession(page, await sessionFrom(owner));
   const response = await page.goto("/trips");
   expect(response?.headers()["x-robots-tag"]).toMatch(/noindex/i);
+  await expect(page.getByRole("heading", { name: "All trips" })).toBeVisible();
 });
 
 test("owner sees all trips and the stand-in map", async ({ page }) => {
@@ -61,7 +62,8 @@ test("owner sees all trips and the stand-in map", async ({ page }) => {
   await page.goto("/trips");
   await expect(page.getByRole("heading", { name: "All trips" })).toBeVisible();
   await expect(page.getByRole("link", { name: "London and Paris" })).toBeVisible();
-  await expect(page.getByText("British Museum")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+  await expect(page.locator("article").filter({ hasText: "London and Paris" })).toContainText("1 place");
 });
 
 test("editor can share and edit", async ({ page }) => {
