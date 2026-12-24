@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "places": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"lat": number,"lng": number,"title": string,"trip_id": string
+                    "category": string,"color": string,"coords_cached_at": string | null,"created_at": string,"created_by": string | null,"google_place_id": string | null,"id": string,"lat": number | null,"lng": number | null,"title": string,"trip_id": string,"updated_at": string,"visited": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"lat": number,"lng": number,"title": string,"trip_id": string
+                    "category"?: string,"color"?: string,"coords_cached_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"google_place_id"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"title": string,"trip_id": string,"updated_at"?: string,"visited"?: boolean
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"lat"?: number,"lng"?: number,"title"?: string,"trip_id"?: string
+                    "category"?: string,"color"?: string,"coords_cached_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"google_place_id"?: string | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"title"?: string,"trip_id"?: string,"updated_at"?: string,"visited"?: boolean
                   }
                   Relationships: [
                     {
@@ -57,6 +57,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "trip_members_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trip_views": {
+                  Row: {
+                    "center_lat": number | null,"center_lng": number | null,"map_type": string,"transit_prefs": NonNullable<Json>,"trip_id": string,"updated_at": string,"user_id": string,"zoom": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "center_lat"?: number | null,"center_lng"?: number | null,"map_type"?: string,"transit_prefs"?: NonNullable<Json>,"trip_id": string,"updated_at"?: string,"user_id"?: string,"zoom"?: number | null
+                  }
+                  Update: {
+                    "center_lat"?: number | null,"center_lng"?: number | null,"map_type"?: string,"transit_prefs"?: NonNullable<Json>,"trip_id"?: string,"updated_at"?: string,"user_id"?: string,"zoom"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trip_views_trip_id_fkey"
       columns: ["trip_id"]
 isOneToOne: false
       referencedRelation: "trips"

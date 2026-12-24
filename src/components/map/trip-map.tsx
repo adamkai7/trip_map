@@ -26,6 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMounted } from "@/components/ui/use-client";
 import { publicEnv } from "@/lib/env";
 import type { PlacePin, TripSummary } from "@/lib/types";
+import type { MapType, MapViewState } from "@/lib/view/types";
 import { MapPlaceholder } from "./map-placeholder";
 import { getTripColors } from "./trip-colors";
 
@@ -43,6 +44,9 @@ export type TripMapProps = {
   children?: ReactNode;
   apiKey?: string;
   mapId?: string;
+  /** Per-person remembered camera; when set, wins over fit-to-pins on first load. */
+  mapView?: MapViewState;
+  onMapViewChange?: (view: MapViewState) => void;
 };
 
 const HOME = { center: { lat: 50, lng: 10 }, zoom: 4 };
@@ -128,7 +132,7 @@ export function TripMap({
         <LoadFailed />
       ) : (
         <APIProvider apiKey={apiKey} onError={() => setScriptFailed(true)}>
-          <MapCanvas {...props} mapId={mapId} />
+          <MapCanvas {...props} mapId={mapId} mapView={props.mapView} onMapViewChange={props.onMapViewChange} />
         </APIProvider>
       )}
     </section>
@@ -144,6 +148,18 @@ function LoadFailed() {
   );
 }
 
+function toGoogleMapType(type: MapType): string {
+  if (type === "roadmap") return "roadmap";
+  if (type === "satellite") return "satellite";
+  return "hybrid";
+}
+
+function fromGoogleMapType(type: string | undefined): MapType {
+  if (type === "roadmap") return "roadmap";
+  if (type === "satellite") return "satellite";
+  return "hybrid";
+}
+
 function MapCanvas({
   trips,
   pins,
@@ -152,6 +168,8 @@ function MapCanvas({
   tripBasePath,
   children,
   mapId,
+  mapView,
+  onMapViewChange,
 }: Omit<TripMapProps, "apiKey" | "mapId"> & { mapId: string }) {
   const status = useApiLoadingStatus();
   const mounted = useMounted();
@@ -200,8 +218,12 @@ function MapCanvas({
         colorScheme={colorScheme}
         // Moving between screens reuses the map, which saves billable map loads.
         reuseMaps
-        defaultCenter={HOME.center}
-        defaultZoom={HOME.zoom}
+        defaultCenter={
+          mapView?.centerLat != null && mapView.centerLng != null
+            ? { lat: mapView.centerLat, lng: mapView.centerLng }
+            : HOME.center
+        }
+        defaultZoom={mapView?.zoom ?? HOME.zoom}
         gestureHandling="greedy"
         disableDefaultUI
         clickableIcons={false}
@@ -235,14 +257,27 @@ function MapCanvas({
             </AdvancedMarker>
           );
         })}
-        <Camera points={points} />
+        <Camera points={points} mapView={mapView} />
+        <MapViewPersistence mapInstanceId={instanceId} mapView={mapView} onMapViewChange={onMapViewChange} />
       </GoogleMap>
 
       {status !== APILoadingStatus.LOADED && (
         <Skeleton className="absolute inset-0 rounded-none" />
       )}
 
-      <Controls mapInstanceId={instanceId} points={points} />
+      <Controls
+        mapInstanceId={instanceId}
+        points={points}
+        mapType={mapView?.mapType ?? "hybrid"}
+        onMapTypeChange={(mapType) =>
+          onMapViewChange?.({
+            centerLat: mapView?.centerLat ?? null,
+            centerLng: mapView?.centerLng ?? null,
+            zoom: mapView?.zoom ?? null,
+            mapType,
+          })
+        }
+      />
 
       {pins.length === 0 && (
         <p className="glass pointer-events-none absolute top-3 left-1/2 flex w-max max-w-[calc(100%-8rem)] -translate-x-1/2 items-center gap-2 rounded-2xl px-4 py-2 text-xs font-medium">
@@ -268,23 +303,85 @@ function MapCanvas({
   );
 }
 
-function Camera({ points }: { points: Point[] }) {
+function Camera({ points, mapView }: { points: Point[]; mapView?: MapViewState }) {
   const map = useMap();
-  // A string dependency, so the camera only moves when the places change.
   const signature = JSON.stringify(points);
+  const hasSaved =
+    mapView?.centerLat != null && mapView.centerLng != null && mapView.zoom != null;
   useEffect(() => {
-    if (map) fitTo(map, JSON.parse(signature) as Point[]);
-  }, [map, signature]);
+    if (!map || hasSaved) return;
+    fitTo(map, JSON.parse(signature) as Point[]);
+  }, [map, signature, hasSaved]);
   return null;
 }
 
-function Controls({ mapInstanceId, points }: { mapInstanceId: string; points: Point[] }) {
+function MapViewPersistence({
+  mapInstanceId,
+  mapView,
+  onMapViewChange,
+}: {
+  mapInstanceId: string;
+  mapView?: MapViewState;
+  onMapViewChange?: (view: MapViewState) => void;
+}) {
+  const map = useMap(mapInstanceId);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!map || !onMapViewChange) return;
+    const push = () => {
+      const center = map.getCenter();
+      onMapViewChange({
+        centerLat: center?.lat() ?? null,
+        centerLng: center?.lng() ?? null,
+        zoom: map.getZoom() ?? null,
+        mapType: fromGoogleMapType(map.getMapTypeId()),
+      });
+    };
+    const schedule = () => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(push, 900);
+    };
+    const idle = map.addListener("idle", schedule);
+    return () => {
+      idle.remove();
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [map, onMapViewChange]);
+
+  useEffect(() => {
+    if (!map || !mapView) return;
+    map.setMapTypeId(toGoogleMapType(mapView.mapType));
+  }, [map, mapView?.mapType]);
+
+  return null;
+}
+
+function Controls({
+  mapInstanceId,
+  points,
+  mapType,
+  onMapTypeChange,
+}: {
+  mapInstanceId: string;
+  points: Point[];
+  mapType: MapType;
+  onMapTypeChange?: (type: MapType) => void;
+}) {
   const map = useMap(mapInstanceId);
   if (!map) return null;
   const zoomBy = (delta: number) => map.setZoom((map.getZoom() ?? HOME.zoom) + delta);
+  const toggleType = () => {
+    const next: MapType = mapType === "hybrid" ? "roadmap" : "hybrid";
+    map.setMapTypeId(toGoogleMapType(next));
+    onMapTypeChange?.(next);
+  };
   return (
     // Sits above Google's attribution, which has to stay visible.
     <div className="glass absolute right-3 bottom-7 flex flex-col rounded-2xl p-1">
+      <Button variant="ghost" size="icon" aria-label="Toggle map type" onClick={toggleType}>
+        <span className="text-[10px] font-bold uppercase">{mapType === "hybrid" ? "Sat" : "Map"}</span>
+      </Button>
       <Button variant="ghost" size="icon" aria-label="Zoom in" onClick={() => zoomBy(1)}>
         <Plus />
       </Button>

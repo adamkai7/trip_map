@@ -40,11 +40,26 @@ export async function getTrip(client: Client, id: string) {
 
 /** Pins for one trip, or for every trip the person can open. */
 export async function listPins(client: Client, trip?: string): Promise<PlacePin[]> {
-  let query = client.from("places").select("id, trip_id, title, lat, lng").order("created_at");
+  let query = client
+    .from("places")
+    .select("id, trip_id, title, lat, lng, category, color, visited, google_place_id")
+    .not("lat", "is", null)
+    .not("lng", "is", null)
+    .order("created_at");
   if (trip) query = query.eq("trip_id", trip);
   const { data, error } = await query;
   if (error) throw new Error(`Could not load places: ${error.message}`);
-  return data.map((row) => ({ id: row.id, tripId: row.trip_id, title: row.title, lat: row.lat, lng: row.lng }));
+  return data.map((row) => ({
+    id: row.id,
+    tripId: row.trip_id,
+    title: row.title,
+    lat: row.lat as number,
+    lng: row.lng as number,
+    category: row.category as PlacePin["category"],
+    color: row.color,
+    visited: row.visited,
+    googlePlaceId: row.google_place_id,
+  }));
 }
 
 /** Owners and editors get everyone; viewers get only themselves. */

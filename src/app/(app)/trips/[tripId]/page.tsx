@@ -4,6 +4,7 @@ import { TripActions } from "@/components/trip-actions";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getTrip, listMembers, listPins, listTrips, myAccess } from "@/lib/trips";
+import { loadTripMapView } from "@/lib/view/trip-view";
 import { tripId as tripIdSchema } from "@/lib/trip-input";
 
 export default async function TripPage({ params }: PageProps<"/trips/[tripId]">) {
@@ -17,11 +18,12 @@ export default async function TripPage({ params }: PageProps<"/trips/[tripId]">)
     return <NoAccess email={user.email} signOutAction="/auth/signout" />;
   }
 
-  const [members, access, pins, trips] = await Promise.all([
+  const [members, access, pins, trips, mapView] = await Promise.all([
     found.role === "viewer" ? Promise.resolve([]) : listMembers(client, tripId),
     myAccess(client),
     listPins(client, tripId),
     listTrips(client),
+    loadTripMapView(client, tripId),
   ]);
 
   return (
@@ -30,6 +32,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[tripId]">)
       trips={trips}
       role={found.role}
       pins={pins}
+      mapView={mapView}
       actions={
         <TripActions
           trip={found.trip}

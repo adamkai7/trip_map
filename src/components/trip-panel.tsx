@@ -1,6 +1,6 @@
-import { Eye, MapPin, Pencil, ShieldCheck } from "lucide-react";
+import { Eye, Pencil, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
-import { EmptyState } from "@/components/ui/empty-state";
+import { PlacesPanel } from "@/components/places/places-panel";
 import { StatusBadge, formatTripDates, tripCoverStyle, tripDayCount } from "@/components/ui/trip-meta";
 import type { PlacePin, TripRole, TripSummary } from "@/lib/types";
 
@@ -67,27 +67,7 @@ export function TripPanel({
 
       {children}
 
-      <section aria-labelledby="trip-places-heading" className="rounded-4xl border bg-card p-4">
-        <h2 id="trip-places-heading" className="text-base font-bold">
-          Places
-        </h2>
-        {pins.length === 0 ? (
-          <EmptyState icon={MapPin} title="No places yet" className="py-5" />
-        ) : (
-          <ul className="mt-2 flex flex-col divide-y">
-            {pins.map((pin) => (
-              <li key={pin.id} className="flex items-center gap-3 py-2.5 text-sm font-medium">
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full ring-1 ring-white/70"
-                  style={{ background: color }}
-                />
-                <span className="min-w-0 break-words">{pin.title}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <PlacesPanel tripId={trip.id} role={role} pins={pins} />
     </div>
   );
 }
